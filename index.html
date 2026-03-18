@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5a623">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PumpWatch">
+<title>PumpWatch</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a08; --surface: #131310; --card: #1a1a16; --border: #2a2a22;
+    --accent: #f5a623; --accent2: #e8441a; --green: #4caf6e;
+    --text: #f0ede6; --muted: #7a7868;
+    --font-head: 'Bebas Neue', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font-body);
+    min-height: 100vh; overflow-x: hidden;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,8,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .logo-block { display: flex; align-items: center; gap: 10px; }
+  .fuel-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(245,166,35,0.35);
+  }
+  h1 { font-family: var(--font-head); font-size: 1.9rem; letter-spacing: 0.04em; line-height: 1; background: linear-gradient(135deg, var(--text) 30%, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .tagline { font-family: var(--font-mono); font-size: 0.55rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+  #update-badge {
+    font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted);
+    text-align: right; line-height: 1.4;
+  }
+  #update-time { color: var(--accent); display: block; }
+  main { padding: 16px 16px 32px; max-width: 700px; margin: 0 auto; }
+
+  /* Intro */
+  .intro-state { text-align: center; padding: 60px 20px; }
+  .intro-icon { font-size: 5rem; display: block; margin-bottom: 16px; }
+  .intro-title { font-family: var(--font-head); font-size: 2.2rem; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .intro-desc { font-size: 0.95rem; color: var(--muted); max-width: 340px; margin: 0 auto 28px; line-height: 1.6; }
+
+  /* Button */
+  .fetch-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0a08; border: none; border-radius: 10px;
+    padding: 16px 32px; font-family: var(--font-head); font-size: 1.2rem;
+    letter-spacing: 0.08em; cursor: pointer; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .fetch-btn:active { transform: scale(0.96); }
+  .fetch-btn:disabled { opacity: 0.45; }
+  .refresh-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 8px; padding: 8px 14px;
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
+    cursor: pointer; transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    text-transform: uppercase;
+  }
+  .refresh-btn:active { background: var(--border); }
+  .refresh-btn:disabled { opacity: 0.4; }
+
+  /* National bar */
+  .national-bar {
+    background: linear-gradient(135deg, #1e1d16, #1a1a14);
+    border: 1px solid var(--border); border-top: 2px solid var(--accent);
+    border-radius: 14px; padding: 20px;
+    margin-bottom: 16px;
+  }
+  .nat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .nat-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .nat-price { font-family: var(--font-head); font-size: 3.5rem; letter-spacing: 0.02em; color: var(--accent); line-height: 1; }
+  .nat-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grade-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .grade-name { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .grade-price { font-family: var(--font-head); font-size: 1.3rem; }
+  .grade-price.midgrade { color: #a8d96e; }
+  .grade-price.premium { color: var(--accent); }
+  .grade-price.diesel { color: #6eb5d9; }
+
+  /* Rankings */
+  .rank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .rank-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .rank-title { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; }
+  .rank-title.cheap-title { color: var(--green); }
+  .rank-title.pricey-title { color: var(--accent2); }
+  .rank-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-state { font-weight: 600; }
+  .rank-val { font-family: var(--font-mono); font-size: 0.78rem; }
+
+  /* Search bar */
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-input {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px 12px 40px;
+    color: var(--text); font-family: var(--font-body); font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
+  .section-head { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; }
+  .state-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 40px; }
+  @media (min-width: 480px) { .state-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .state-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    transition: border-color 0.15s;
+    opacity: 0; animation: fadeUp 0.35s forwards;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .state-card:active { border-color: var(--accent); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .state-name { font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .state-price { font-family: var(--font-head); font-size: 1.6rem; line-height: 1; }
+  .state-change { font-family: var(--font-mono); font-size: 0.6rem; margin-top: 3px; }
+  .up { color: var(--accent2); } .down { color: var(--green); } .flat { color: var(--muted); }
+  .cheap { color: var(--green); } .mid { color: #d4c14a; } .high { color: var(--accent); } .pricey { color: var(--accent2); }
+
+  /* Loading */
+  .loading-wrap { text-align: center; padding: 80px 20px; }
+  .pump-anim { font-size: 4rem; display: inline-block; animation: pump 1s ease-in-out infinite alternate; }
+  @keyframes pump { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  .loading-text { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 14px; letter-spacing: 0.1em; }
+  .loading-sub { font-family: var(--font-mono); font-size: 0.68rem; color: #555; margin-top: 6px; }
+
+  /* Error */
+  .error-box { background: #1a0f0f; border: 1px solid #5a2020; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; font-family: var(--font-mono); font-size: 0.75rem; color: #d08080; line-height: 1.7; display: none; white-space: pre-wrap; word-break: break-word; }
+  .error-box.visible { display: block; }
+
+  .stripe { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 16px 0; }
+  footer { text-align: center; font-family: var(--font-mono); font-size: 0.58rem; color: #2a2a22; letter-spacing: 0.08em; padding: 0 16px 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <div class="fuel-icon">⛽</div>
+    <div>
+      <h1>PumpWatch</h1>
+      <div class="tagline">Live US Gas Prices</div>
+    </div>
+  </div>
+  <div id="update-badge">
+    Updated<span id="update-time">—</span>
+  </div>
+</header>
+
+<main>
+  <div id="intro-state" class="intro-state">
+    <span class="intro-icon">⛽</span>
+    <div class="intro-title">Know Before You Go</div>
+    <p class="intro-desc">Live gas prices across all 50 states, fetched fresh every time.</p>
+    <button class="fetch-btn" onclick="fetchGasPrices()">⚡ Fetch Live Prices</button>
+  </div>
+
+  <div id="data-view" style="display:none;">
+    <div class="national-bar">
+      <div class="nat-header">
+        <div>
+          <div class="nat-label">National Avg · Regular</div>
+          <div class="nat-price" id="nat-regular">—</div>
+        </div>
+        <button class="refresh-btn" onclick="fetchGasPrices()" id="refresh-btn">🔄 Refresh</button>
+      </div>
+      <div class="nat-grades" id="nat-grades"></div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+    <div class="rank-grid" id="rank-grid"></div>
+    <div class="stripe"></div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="search-input" type="search" placeholder="Search state..." oninput="filterStates(this.value)">
+    </div>
+
+    <div class="section-head">All States</div>
+    <div class="state-grid" id="state-grid"></div>
+  </div>
+
+  <div id="loading-view" style="display:none;" class="loading-wrap">
+    <div class="pump-anim">⛽</div>
+    <div class="loading-text">FETCHING LIVE PRICES...</div>
+    <div class="loading-sub" id="loading-sub">Initializing...</div>
+  </div>
+</main>
+
+<footer>PUMPWATCH · AI-POWERED · PRICES APPROXIMATE</footer>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+let allStates = [];
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+async function fetchGasPrices() {
+  document.getElementById('intro-state').style.display = 'none';
+  document.getElementById('data-view').style.display = 'none';
+  document.getElementById('loading-view').style.display = 'block';
+  document.getElementById('error-box').classList.remove('visible');
+  const rb = document.getElementById('refresh-btn');
+  if (rb) rb.disabled = true;
+
+  try {
+    setLoadingSub('Searching for current gas prices...');
+    let messages = [{ role: 'user', content: 'Search the web for todays current average retail gasoline prices in the United States. Find the national average for regular, midgrade, premium, and diesel fuel. Also find state-by-state average regular gas prices for as many states as possible. List all data as plain text with state name, abbreviation, and price per gallon. Note week-over-week trend if available.' }];
+    let rawData = '';
+    let iters = 0;
+
+    while (iters < 8) {
+      iters++;
+      setLoadingSub('Searching... step ' + iters);
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'anthropic-beta': 'web-search-2025-03-05' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 3000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          messages: messages
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      console.log('Search step', iters, data);
+      if (data.error) throw new Error(data.error.message);
+      const content = data.content || [];
+      for (const b of content) { if (b.type === 'text') rawData += b.text + '\n'; }
+      if (data.stop_reason === 'end_turn') break;
+      if (data.stop_reason === 'tool_use') {
+        messages.push({ role: 'assistant', content: content });
+        const results = content.filter(b => b.type === 'tool_use').map(b => ({ type: 'tool_result', tool_use_id: b.id, content: 'Search completed.' }));
+        if (!results.length) break;
+        messages.push({ role: 'user', content: results });
+        continue;
+      }
+      break;
+    }
+
+    if (!rawData.trim()) throw new Error('No data returned from web search.');
+
+    setLoadingSub('Formatting results...');
+    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const formatRes = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: 'You are a JSON formatter. Output ONLY a valid JSON object. No markdown fences. No explanation. No text before or after. Just the JSON.',
+        messages: [{ role: 'user', content: 'Convert this gas price data into JSON. Today is ' + today + '.\n\nDATA:\n' + rawData + '\n\nOutput ONLY this JSON (all 50 states, estimate missing ones based on regional data):\n{"as_of":"' + today + '","national":{"regular":"$3.XX","midgrade":"$3.XX","premium":"$3.XX","diesel":"$3.XX"},"states":[{"state":"Alabama","abbr":"AL","regular":"$3.XX","trend":"flat"}]}\n\nONLY output the JSON. Nothing else.' }]
+      })
+    });
+    if (!formatRes.ok) throw new Error('Format HTTP ' + formatRes.status);
+    const formatData = await formatRes.json();
+    if (formatData.error) throw new Error(formatData.error.message);
+    let jsonText = '';
+    for (const b of (formatData.content || [])) { if (b.type === 'text') jsonText += b.text; }
+    jsonText = jsonText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    let parsed;
+    try { parsed = JSON.parse(jsonText); }
+    catch (e) {
+      const m = jsonText.match(/\{[\s\S]*\}/);
+      if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { throw new Error('Parse failed: ' + jsonText.slice(0, 300)); } }
+      else { throw new Error('No JSON found: ' + jsonText.slice(0, 300)); }
+    }
+    renderData(parsed);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('loading-view').style.display = 'none';
+    document.getElementById('data-view').style.display = 'block';
+    document.getElementById('error-box').textContent = String(err.message || err);
+    document.getElementById('error-box').classList.add('visible');
+    const rb = document.getElementById('refresh-btn');
+    if (rb) rb.disabled = false;
+  }
+}
+
+function setLoadingSub(msg) {
+  const el = document.getElementById('loading-sub');
+  if (el) el.textContent = msg;
+}
+
+function priceColor(p) {
+  const v = parseFloat(String(p || '0').replace('$', ''));
+  if (v < 3.20) return 'cheap';
+  if (v < 3.60) return 'mid';
+  if (v < 4.10) return 'high';
+  return 'pricey';
+}
+
+function renderData(d) {
+  const nat = d.national || {};
+  document.getElementById('nat-regular').textContent = nat.regular || '—';
+  const grades = [{ key: 'midgrade', label: 'Mid-Grade', cls: 'midgrade' }, { key: 'premium', label: 'Premium', cls: 'premium' }, { key: 'diesel', label: 'Diesel', cls: 'diesel' }];
+  document.getElementById('nat-grades').innerHTML = grades.map(g =>
+    '<div class="grade-chip"><div class="grade-name">' + g.label + '</div><div class="grade-price ' + g.cls + '">' + (nat[g.key] || '—') + '</div></div>'
+  ).join('');
+
+  allStates = (d.states || []).sort((a, b) => parseFloat(String(a.regular || '0').replace('$', '')) - parseFloat(String(b.regular || '0').replace('$', '')));
+
+  const cheapest = allStates.slice(0, 5);
+  const priciest = allStates.slice(-5).reverse();
+  document.getElementById('rank-grid').innerHTML =
+    '<div class="rank-card"><div class="rank-title cheap-title">⬇ Cheapest</div>' +
+    cheapest.map((s, i) => '<div class="rank-row"><span class="rank-state">' + (i+1) + '. ' + s.state + '</span><span class="rank-val cheap">' + s.regular + '</span></div>').join('') + '</div>' +
+    '<div class="rank-card"><div class="rank-title pricey-title">⬆ Priciest</div>' +
+    priciest.map((s, i) => '<div class="rank-row"><span class="rank-state">' + (i+1) + '. ' + s.state + '</span><span class="rank-val pricey">' + s.regular + '</span></div>').join('') + '</div>';
+
+  renderStateGrid(allStates);
+  document.getElementById('update-time').textContent = d.as_of || new Date().toLocaleDateString();
+  document.getElementById('loading-view').style.display = 'none';
+  document.getElementById('data-view').style.display = 'block';
+  const rb = document.getElementById('refresh-btn');
+  if (rb) rb.disabled = false;
+}
+
+function renderStateGrid(states) {
+  document.getElementById('state-grid').innerHTML = states.map((s, i) => {
+    const icon = s.trend === 'up' ? '&#9650;' : s.trend === 'down' ? '&#9660;' : '&mdash;';
+    const tcls = s.trend === 'up' ? 'up' : s.trend === 'down' ? 'down' : 'flat';
+    return '<div class="state-card" style="animation-delay:' + (i * 12) + 'ms">' +
+      '<div class="state-name">' + (s.abbr || '') + ' &mdash; ' + s.state + '</div>' +
+      '<div class="state-price ' + priceColor(s.regular) + '">' + (s.regular || '—') + '</div>' +
+      '<div class="state-change ' + tcls + '">' + icon + ' ' + (s.trend || 'flat') + '</div></div>';
+  }).join('');
+}
+
+function filterStates(q) {
+  const filtered = q.trim() === '' ? allStates : allStates.filter(s =>
+    s.state.toLowerCase().includes(q.toLowerCase()) || (s.abbr || '').toLowerCase().includes(q.toLowerCase())
+  );
+  renderStateGrid(filtered);
+}
+</script>
+</body>
+</html>
